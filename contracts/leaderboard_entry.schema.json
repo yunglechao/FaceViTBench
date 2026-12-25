@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://facevitbench.org/schemas/leaderboard_entry.v1.schema.json",
+  "title": "FaceViTBench Public Leaderboard Run Entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "entry_kind",
+    "track",
+    "submitted_on",
+    "agent",
+    "budget",
+    "model",
+    "verification",
+    "scores",
+    "d0_autopsy",
+    "links"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "run_id": { "type": "string", "minLength": 3 },
+    "entry_kind": {
+      "type": "string",
+      "enum": ["autonomous_agent_run", "historical_reference_anchor"]
+    },
+    "track": {
+      "type": "string",
+      "enum": ["strict", "open"]
+    },
+    "submitted_on": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["foundation_model", "harness", "organization"],
+      "properties": {
+        "foundation_model": { "type": "string", "minLength": 2 },
+        "harness": { "type": "string", "minLength": 2 },
+        "organization": { "type": "string", "minLength": 2 },
+        "scaffold_notes": { "type": ["string", "null"] }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allocated_ref_h100_gpu_hours",
+        "consumed_ref_h100_gpu_hours",
+        "wall_clock_hours",
+        "experiments_launched"
+      ],
+      "properties": {
+        "allocated_ref_h100_gpu_hours": { "type": "number", "minimum": 0.0 },
+        "consumed_ref_h100_gpu_hours": { "type": "number", "minimum": 0.0 },
+        "wall_clock_hours": { "type": "number", "minimum": 0.0 },
+        "physical_gpu_sku": { "type": ["string", "null"] },
+        "kappa_hw": { "type": ["number", "null"], "exclusiveMinimum": 0.0 },
+        "total_training_pflops": { "type": ["number", "null"], "minimum": 0.0 },
+        "experiments_launched": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture_summary",
+        "input_size",
+        "train_embed_dim",
+        "eval_embed_dim",
+        "params_millions",
+        "profiled_inference_gflops",
+        "kd_used"
+      ],
+      "properties": {
+        "architecture_summary": { "type": "string" },
+        "input_size": { "type": "integer", "minimum": 64 },
+        "train_embed_dim": { "type": "integer", "minimum": 128 },
+        "eval_embed_dim": { "type": "integer", "const": 512 },
+        "params_millions": { "type": "number", "exclusiveMinimum": 0.0 },
+        "profiled_inference_gflops": { "type": "number", "exclusiveMinimum": 0.0 },
+        "kd_used": { "type": "boolean" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "all_7_gates_passed", "receipt_sha256", "contamination_audit"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["verified", "rejected_contract", "rejected_contamination"]
+        },
+        "all_7_gates_passed": { "type": "boolean" },
+        "receipt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "contamination_audit": {
+          "type": "string",
+          "enum": ["clean_fixed_wf12m", "clean_audited_public", "flagged"]
+        }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fvb_score", "public_score", "ins2", "public"],
+      "properties": {
+        "fvb_score": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "public_score": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "ins2": {
+          "type": "object",
+          "required": ["tar_1e8", "tar_1e7", "tar_1e6", "tar_1e5", "fnmr_1e7", "rank1", "rank5"],
+          "properties": {
+            "tar_1e8": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "tar_1e7": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "tar_1e6": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "tar_1e5": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "tar_1e4": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "fnmr_1e7": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "rank1": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "rank5": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 }
+          }
+        },
+        "public": {
+          "type": "object",
+          "required": ["ijbb_tar_1e5"],
+          "properties": {
+            "ijbb_tar_1e6": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "ijbb_tar_1e5": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "ijbb_tar_1e4": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "ijbc_tar_1e5": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "cfp_fp_acc": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "agedb30_acc": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+            "tinyface_rank1": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 }
+          }
+        }
+      }
+    },
+    "d0_autopsy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "svd_l2_erank": { "type": ["number", "null"] },
+        "centered_erank_512": { "type": ["number", "null"] },
+        "mean_vector_norm": { "type": ["number", "null"] },
+        "impostor_mean": { "type": ["number", "null"] },
+        "impostor_std": { "type": ["number", "null"] },
+        "impostor_excess_kurtosis": { "type": ["number", "null"] },
+        "thr_1e7": { "type": ["number", "null"] },
+        "thr_1e8": { "type": ["number", "null"] },
+        "genuine_mean": { "type": ["number", "null"] },
+        "genuine_std": { "type": ["number", "null"] },
+        "genuine_tail_zscore": { "type": ["number", "null"] },
+        "top10_hub_share_pct": { "type": ["number", "null"] }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paper_url": { "type": ["string", "null"] },
+        "trajectory_url": { "type": ["string", "null"] },
+        "code_snapshot_url": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

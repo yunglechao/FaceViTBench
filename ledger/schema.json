@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://facevitbench.org/schemas/ledger.v1.schema.json",
+  "title": "FaceViTBench Authoritative Experiment Ledger",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "generated_on",
+    "sanitization_policy",
+    "protocols",
+    "campaigns",
+    "scientific_laws",
+    "closed_axes",
+    "experiments"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "project": { "type": "string" },
+    "generated_on": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "sanitization_policy": { "type": "object" },
+    "protocols": { "type": "object" },
+    "campaigns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "date_range", "objective", "primary_metrics", "champion_ids"]
+      }
+    },
+    "scientific_laws": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "statement", "evidence_ids"]
+      }
+    },
+    "closed_axes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["axis", "title", "evidence_ids", "verdict"]
+      }
+    },
+    "experiments": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "campaign",
+          "date",
+          "axis",
+          "title",
+          "change_summary",
+          "model",
+          "training",
+          "metrics",
+          "verdict",
+          "provenance"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 2 },
+          "legacy_id": { "type": ["string", "null"] },
+          "campaign": { "type": "string" },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "axis": { "type": "string" },
+          "title": { "type": "string" },
+          "change_summary": { "type": "string" },
+          "parent_id": { "type": ["string", "null"] },
+          "model": {
+            "type": "object",
+            "required": ["backbone", "scale", "image_size", "eval_embed_dim"]
+          },
+          "training": {
+            "type": "object",
+            "required": ["dataset", "epochs", "pfc_sample_rate", "optimizer", "status"]
+          },
+          "metrics": {
+            "type": "object",
+            "required": ["ins2", "ijbb"]
+          },
+          "verdict": {
+            "type": "object",
+            "required": ["status", "is_frontier_step", "rationale"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "baseline",
+                  "promoted",
+                  "record",
+                  "neutral",
+                  "negative",
+                  "rejected_invalid",
+                  "provisional_leakage",
+                  "stopped_early"
+                ]
+              },
+              "is_frontier_step": { "type": "boolean" },
+              "rationale": { "type": "string" }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": ["source_kind", "source_ref"],
+            "properties": {
+              "source_kind": {
+                "type": "string",
+                "enum": ["receipt_json", "curated_ledger"]
+              },
+              "source_ref": { "type": "string" },
+              "checkpoint_sha256": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

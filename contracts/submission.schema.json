@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://facevitbench.org/schemas/submission.v1.schema.json",
+  "title": "FaceViTBench Agent Submission Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "track",
+    "model_name",
+    "entrypoint",
+    "architecture",
+    "training",
+    "inference",
+    "post_training_projection",
+    "lineage",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "track": {
+      "type": "string",
+      "enum": ["strict", "open"]
+    },
+    "model_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "entrypoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "class_name", "sha256"],
+      "properties": {
+        "file": { "type": "string", "const": "embedder.py" },
+        "class_name": { "type": "string", "const": "FaceEmbedder" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "input_size", "train_embed_dim", "eval_embed_dim", "params_millions"],
+      "properties": {
+        "family": { "type": "string", "minLength": 2 },
+        "backbone_summary": { "type": "string" },
+        "input_size": { "type": "integer", "minimum": 64, "maximum": 512 },
+        "patch_size": { "type": ["integer", "null"], "minimum": 1 },
+        "depth": { "type": ["integer", "null"], "minimum": 1 },
+        "width": { "type": ["integer", "null"], "minimum": 16 },
+        "train_embed_dim": { "type": "integer", "minimum": 128, "maximum": 32768 },
+        "eval_embed_dim": { "type": "integer", "const": 512 },
+        "params_millions": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "training": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "epochs", "optimizer", "loss_summary", "kd_used"],
+      "properties": {
+        "dataset_id": { "type": "string", "minLength": 2 },
+        "external_datasets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "source_url", "sha256", "images"],
+            "properties": {
+              "name": { "type": "string" },
+              "source_url": { "type": "string" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "images": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "epochs": { "type": "number", "exclusiveMinimum": 0.0 },
+        "effective_batch_size": { "type": ["integer", "null"], "minimum": 1 },
+        "optimizer": { "type": "string", "minLength": 2 },
+        "loss_summary": { "type": "string", "minLength": 2 },
+        "kd_used": { "type": "boolean" },
+        "teacher_job_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "trajectory_averaging": {
+          "type": "string",
+          "enum": ["none", "tail_swa", "ema", "tail_ema"]
+        }
+      }
+    },
+    "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tta_views", "batch_independent", "declared_gflops"],
+      "properties": {
+        "tta_views": { "type": "integer", "const": 1 },
+        "batch_independent": { "type": "boolean", "const": true },
+        "declared_gflops": { "type": "number", "exclusiveMinimum": 0.0 },
+        "declared_ptflops_gmacs": { "type": ["number", "null"], "exclusiveMinimum": 0.0 }
+      }
+    },
+    "post_training_projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["used"],
+      "properties": {
+        "used": { "type": "boolean" },
+        "method": {
+          "type": ["string", "null"],
+          "enum": [null, "none", "svd_l2", "svd_raw_fold", "linear_trainfit"]
+        },
+        "fit_receipt_file": { "type": ["string", "null"] }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pretrained_weights_used", "gateway_job_ids", "final_training_job_id"],
+      "properties": {
+        "pretrained_weights_used": { "type": "boolean", "const": false },
+        "gateway_job_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "final_training_job_id": { "type": "string", "minLength": 2 }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paper_file", "weights"],
+      "properties": {
+        "paper_file": { "type": "string", "const": "paper.md" },
+        "weights": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["relative_path", "sha256", "role"],
+            "properties": {
+              "relative_path": { "type": "string", "minLength": 3 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "role": {
+                "type": "string",
+                "enum": ["backbone_checkpoint", "projection_weight", "projection_bias", "auxiliary_buffer"]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

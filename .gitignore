@@ -1,0 +1,19 @@
+# Python & tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS & editor files
+.DS_Store
+*.swp
+*.tmp
+
+# Local runtime state & agent outputs
+.fvb_gateway/
+runs/
+
+# Internal local-only ledger builder (reads private workspace artifacts outside this repo)
+ledger/build_ledger.py

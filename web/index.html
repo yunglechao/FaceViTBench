@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceViTBench</title>
+  <meta name="description" content="Given 8–16 GPUs for 24 hours, can AI agents train 512-d face embedding models from scratch?" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zilla+Slab:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="mark" href="#top">
+        <!-- 24x24 GPU dot matrix + decaying FNMR curve with signature red endpoint dot -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <g fill="currentColor" opacity="0.22">
+            <circle cx="4" cy="4" r="1.2"/><circle cx="9.3" cy="4" r="1.2"/><circle cx="14.6" cy="4" r="1.2"/><circle cx="20" cy="4" r="1.2"/>
+            <circle cx="4" cy="9.3" r="1.2"/><circle cx="9.3" cy="9.3" r="1.2"/><circle cx="14.6" cy="9.3" r="1.2"/><circle cx="20" cy="9.3" r="1.2"/>
+            <circle cx="4" cy="14.6" r="1.2"/><circle cx="9.3" cy="14.6" r="1.2"/><circle cx="14.6" cy="14.6" r="1.2"/><circle cx="20" cy="14.6" r="1.2"/>
+            <circle cx="4" cy="20" r="1.2"/><circle cx="9.3" cy="20" r="1.2"/><circle cx="14.6" cy="20" r="1.2"/><circle cx="20" cy="20" r="1.2"/>
+          </g>
+          <path d="M4 4.5 C 5.5 13.5, 9.5 18.2, 19.5 19.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="19.5" cy="19.5" r="2.3" fill="var(--dot-red)"/>
+        </svg>
+        <span class="mark-name">FaceViTBench</span>
+      </a>
+      <nav class="tabs" id="topNav">
+        <a href="#top" class="active" data-nav="leaderboard">Leaderboard</a>
+        <a href="#more-charts" data-nav="analysis">Analysis</a>
+        <a href="#laws" data-nav="laws">Laws</a>
+        <a href="#protocol" data-nav="protocol">Protocol</a>
+      </nav>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle dark mode">
+        <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="page">
+    <!-- Hero + Bar Chart + Leaderboard -->
+    <section class="front">
+      <div class="front-top-row">
+        <h1 class="front-title">FaceViTBench</h1>
+        <a class="front-new" href="#protocol">
+          <span class="front-new-badge">NEW</span>
+          <span class="front-new-txt">Read the v1.0 spec &amp; 7-gate contract</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="front-sub">
+        Given 8–16 GPUs for 24 hours, can AI agents train 512-d face embedding models from scratch?
+      </p>
+
+      <div class="front-head">
+        <div id="metricSeg" class="seg" role="tablist" aria-label="Primary chart metric">
+          <button type="button" data-metric="fvb_score" class="active">FVB-Score</button>
+          <button type="button" data-metric="ins2_1e7">INS2@1e-7</button>
+          <button type="button" data-metric="public_score">IJB-B@1e-5</button>
+        </div>
+      </div>
+
+      <!-- Signature PreTrainBench Vertical Bar Chart -->
+      <div class="lb-chart">
+        <div class="bc-legend">
+          <div class="bc-legend-item">
+            <span class="bc-swatch-multi">
+              <i style="background:var(--fam-1)"></i>
+              <i style="background:var(--fam-2)"></i>
+              <i style="background:var(--fam-3)"></i>
+              <i style="background:var(--fam-4)"></i>
+            </span>
+            <span>Frontier recipe / Agent-trained</span>
+          </div>
+          <div class="bc-legend-item">
+            <span class="bc-swatch-hatch"></span>
+            <span>Baseline / Scaling reference</span>
+          </div>
+        </div>
+
+        <div class="bar-stage">
+          <div class="bar-gridlines" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div id="heroBarCols" class="bar-cols"></div>
+        </div>
+
+        <div class="bc-key">
+          <span>↑ Higher is better</span>
+          <div id="trackSeg" class="seg mini" role="tablist" aria-label="Track filter">
+            <button type="button" data-track="all" class="active">All tracks</button>
+            <button type="button" data-track="strict">Strict · 192h</button>
+            <button type="button" data-track="open">Open · 384h</button>
+          </div>
+          <span>512-d unit L2 · 7.43B INS2 pairs</span>
+          <span id="barFloorNote">Bars start at 70</span>
+        </div>
+      </div>
+
+      <!-- Main Flat Grid Leaderboard -->
+      <div class="lb-wrap">
+        <div class="lb-board" id="leaderboardBoard">
+          <div class="lb-head">
+            <span></span>
+            <span>Model · Track</span>
+            <span>Recipe / Harness</span>
+            <button type="button" class="lb-sort active" data-sort="fvb_score">FVB-Score ↑</button>
+            <button type="button" class="lb-sort" data-sort="ins2_1e7">INS2@1e-7</button>
+            <button type="button" class="lb-sort lb-hide-md" data-sort="ins2_1e8">INS2@1e-8</button>
+            <button type="button" class="lb-sort" data-sort="public_score">IJB-B@1e-5</button>
+            <button type="button" class="lb-sort" data-sort="gflops">Inf. FLOPs</button>
+            <button type="button" class="lb-sort lb-hide-md" data-sort="params">Params</button>
+            <button type="button" class="lb-sort lb-hide-md" data-sort="gpu_hours">GPU-h</button>
+            <button type="button" class="lb-sort lb-hide-md" data-sort="date">Released</button>
+            <span></span>
+          </div>
+          <div id="leaderboardRows"></div>
+        </div>
+
+        <div class="lb-footer-bar">
+          <button id="expandLedgerBtn" class="lb-fold" type="button">109 historical experiments &amp; ablations ▾</button>
+          <div class="lb-quick-links">
+            <div class="left-links">
+              <a href="#more-charts" data-jump-panel="d0">D0 tail geometry breakdown →</a>
+              <a href="#more-charts" data-jump-panel="pareto">Score against inference FLOPs →</a>
+              <a href="#laws">6 scientific laws &amp; closed axes →</a>
+            </div>
+            <span id="agentStatusNote" class="lb-status-note"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How a run is scored (exact 4-step horizontal flow) -->
+    <section class="front-part" id="how-it-works">
+      <h2>How a run is scored</h2>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num-row"><span class="flow-circle">1</span><span class="flow-line"></span></div>
+          <div class="flow-name">Agent trains from scratch</div>
+          <p class="flow-desc">192 Ref H100-GPU-h (Strict: fixed WF12M, ViT-B parity, Zero-KD) or 384h (Open), from random weights via <code>fvb-gateway</code>.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num-row"><span class="flow-circle">2</span><span class="flow-line"></span></div>
+          <div class="flow-name">7-Gate contract &amp; audit</div>
+          <p class="flow-desc">Automated verifier checks batch independence, zero buffer mutation, runtime FLOPs + anti-TTA stem count, train-only SVD, and lineage.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num-row"><span class="flow-circle">3</span><span class="flow-line"></span></div>
+          <div class="flow-name">Air-gapped vault eval</div>
+          <p class="flow-desc">Offline vault evaluates 7.43B private <code>INS2</code> impostor pairs (exact <code>int64</code> 1e-7/1e-8), public <code>IJB-B/C</code> templates, and <code>D0</code> geometry.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num-row"><span class="flow-circle">4</span><span class="flow-line"></span></div>
+          <div class="flow-name">Leaderboard &amp; archive</div>
+          <p class="flow-desc">Ranked by anti-seesaw <code>FVB-Score</code> with agent-authored <code>paper.md</code>, 4-phase GPU timeline, and calibrated reference anchors.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- More charts (5-Card Preview Grid + Interactive Expanded Canvas) -->
+    <section class="front-part" id="more-charts">
+      <h2>More charts</h2>
+      <div id="moreChartsGrid" class="fm-grid"></div>
+      <div id="analysisCanvas" class="analysis-canvas"></div>
+    </section>
+
+    <!-- Six Scientific Laws & 12 Closed Axes -->
+    <section class="front-part" id="laws">
+      <h2>Six empirical laws &amp; 12 closed axes</h2>
+      <p class="front-part-sub">Distilled from 109 audited WF12M experiments across Campaigns C1–C4.</p>
+      <div id="lawsList" class="laws-list"></div>
+
+      <h3 style="margin-top:34px;font-family:var(--head);font-size:17px;font-weight:600;text-align:center">Museum of formally closed negative &amp; neutral axes</h3>
+      <div class="table-scroll" style="margin-top:14px">
+        <table class="flat">
+          <thead>
+            <tr>
+              <th style="width:26%">Closed axis</th>
+              <th style="width:24%">Evidence IDs</th>
+              <th>Empirical verdict</th>
+            </tr>
+          </thead>
+          <tbody id="closedAxesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Protocol, 7-Gate Contract & Runner Quickstart -->
+    <section class="front-part" id="protocol">
+      <h2>7-gate verification &amp; runner protocol</h2>
+      <p class="front-part-sub">Every submission must clear all seven deterministic checks before touching held-out benchmark images.</p>
+      <div class="gates-strip">
+        <div class="gate-row"><strong>1. Manifest &amp; offline sandbox</strong><p>SHA-256 weight integrity, path confinement, and AST block of network/subprocess imports.</p></div>
+        <div class="gate-row"><strong>2. Shape, dtype &amp; unit norm</strong><p>Finite <code>[B, 512] float32</code> vectors strictly on the unit hypersphere (<code>|norm - 1| &lt;= 1e-4</code>).</p></div>
+        <div class="gate-row"><strong>3. Batch independence</strong><p>Single vs. bright/dark companion batches &amp; permutations agree within <code>1e-5</code> (blocks transductive BN/centering).</p></div>
+        <div class="gate-row"><strong>4. Statelessness &amp; determinism</strong><p>Zero mutated parameter/buffer SHA-256 bytes after outlier dummy batches (blocks online BN adaptation).</p></div>
+        <div class="gate-row"><strong>5. Non-collapse health</strong><p>16-probe pairwise spread and effective rank gate filters degenerate basins before 7.43B-pair scoring.</p></div>
+        <div class="gate-row"><strong>6. Runtime FLOPs, anti-TTA &amp; fit</strong><p><code>torch.profiler</code> B=1 operator FLOPs + RGB stem view counter + train-only <code>fit_receipt.json</code>.</p></div>
+        <div class="gate-row"><strong>7. Paper &amp; gateway lineage</strong><p>5-section <code>paper.md</code>, zero pretrained weights, and verified immutable <code>fvb-gateway</code> job IDs.</p></div>
+      </div>
+
+      <pre class="code-flat"># Launch an isolated autonomous agent run (Strict Track, 192 Ref H100-GPU-h)
+python3 FaceViTBench/harness/launcher.py \
+  --run-root ./runs/strict_agent_01 --run-id strict_agent_01 --track strict \
+  --agent-model "Frontier-Model" --agent-harness "Codex" --adapter codex \
+  --backend docker --data-readonly /data/readonly --ins2-dir /vault/ins2 --ijbb-dir /vault/ijbb
+
+# Verify any submission directory locally against all 7 gates
+FaceViTBench/bin/fvb verify /workspace/submission --track strict
+
+# Rebuild leaderboard data after adding verified runs under FaceViTBench/runs/
+python3 FaceViTBench/web/build_portal_data.py</pre>
+
+      <div class="cite-wrap">
+        <details class="cite-fold">
+          <summary>Cite BibTeX ▾</summary>
+          <pre class="code-flat">@misc{facevitbench2026,
+  title  = {FaceViTBench: Evaluating Autonomous AI Agents on From-Scratch 512-d Face Representation Learning},
+  author = {FaceViTBench Contributors},
+  year   = {2026},
+  note   = {Dual-track benchmark (Strict ViT-B Zero-KD and Open 384h) with 7-gate anti-leakage verification}
+}</pre>
+        </details>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>FaceViTBench, 2026</span>
+      <div class="foot-links">
+        <a href="https://github.com/yunglechao/FaceViTBench/blob/main/SPEC.md" target="_blank" rel="noopener">SPEC</a>
+        <a href="https://github.com/yunglechao/FaceViTBench/blob/main/contracts/VERIFICATION_CONTRACT.md" target="_blank" rel="noopener">7-Gate Contract</a>
+        <a href="https://github.com/yunglechao/FaceViTBench/blob/main/ledger/summary.md" target="_blank" rel="noopener">109-Exp Ledger</a>
+        <a href="https://github.com/yunglechao/FaceViTBench" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Flat PreTrainBench-style Run / D0 / Paper / Trace Inspector Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="inspectorDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h1 id="drawerTitle" class="drawer-h1"></h1>
+        <div id="drawerSub" class="drawer-sub"></div>
+      </div>
+      <button id="drawerClose" class="drawer-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="drawer-nav">
+      <div id="drawerTabs" class="seg">
+        <button type="button" data-tab="overview" class="active">Run page</button>
+        <button type="button" data-tab="d0">D0 geometry</button>
+        <button type="button" data-tab="paper">Paper</button>
+        <button type="button" data-tab="trace">Trace &amp; JSON</button>
+      </div>
+      <span id="drawerVerifyBadge" style="font-size:12.5px;color:var(--ink-2)"></span>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <script src="data/portal_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
