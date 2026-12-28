@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Verified autonomous training runs under the Strict and Open FaceViTBench compute budgets.">
+  <title>Fixed-budget benchmark · FaceViTBench</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('fvb-theme') || 'light' } catch {}</script>
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 30 30" width="28" height="28" fill="currentColor" aria-hidden="true">
+          <defs><g id="row"><circle cx="4" cy="4" r="1.35"/><circle cx="11" cy="4" r="1.35"/><circle cx="18" cy="4" r="1.35"/><circle cx="25" cy="4" r="1.35"/></g></defs>
+          <g opacity=".32"><use href="#row"/><use href="#row" y="7"/><use href="#row" y="14"/><use href="#row" y="21"/></g>
+          <path d="M4 4Q5 23 25 25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <circle cx="25" cy="25" r="3.3" style="fill:var(--orange)"/>
+        </svg>FaceViTBench</a>
+      <nav aria-label="Main">
+        <a href="./">Experiments</a>
+        <a href="benchmark.html" aria-current="page">Fixed-budget benchmark</a>
+      </nav>
+      <div class="utilities">
+        <a href="https://github.com/yunglechao/FaceViTBench" class="inline" aria-label="FaceViTBench on GitHub">GitHub ↗</a>
+        <button type="button" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">
+            <path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7.2 7.2 0 0 0 9.8 9.8Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="intro">
+      <div class="between">
+        <h1>Fixed-budget benchmark</h1>
+        <a class="text-link" href="https://github.com/yunglechao/FaceViTBench/blob/main/SPEC.md">Full protocol ↗</a>
+      </div>
+      <p class="lead">How well can an agent train a 512-dimensional face embedding model from scratch in 24 hours on reference hardware?</p>
+    </section>
+    <section id="tracks">
+      <div class="track-select" role="group" aria-label="Benchmark track">
+        <button data-track="strict" aria-pressed="true">Strict <span>192 GPU-h</span></button>
+        <button data-track="open" aria-pressed="false">Open <span>384 GPU-h</span></button>
+      </div>
+      <div id="budget"></div>
+    </section>
+
+    <section id="leaderboard" class="block">
+      <div class="between">
+        <h2 id="boardTitle">Leaderboard</h2>
+        <a id="task" class="text-link">Agent instructions ↗</a>
+      </div>
+      <div id="board" aria-live="polite"></div>
+      <p class="muted">The leaderboard ranks individual runs that passed the submission checks and budget audit. <a href="./#archive">Historical experiments</a> are listed separately.</p>
+    </section>
+
+    <section id="score" class="block">
+      <h2>How scoring works</h2>
+      <p class="muted">The FVB-Score is a weighted average of true accept rates, expressed on a 0–100 scale.</p>
+      <div class="weights" aria-label="Score weights">
+        <div><b>50%</b> INS2 <small>FAR 10⁻⁷</small></div>
+        <div><b>20%</b> INS2 <small>FAR 10⁻⁸</small></div>
+        <div><b>30%</b> Public <small>FAR 10⁻⁵</small></div>
+      </div>
+      <p>The public score uses IJB-B alone or the mean of IJB-B and IJB-C when both are evaluated. Ties favor higher INS2 TAR at FAR 10⁻⁷, then fewer inference FLOPs, then fewer billed GPU-hours.</p>
+      <details class="fold" id="protocol">
+        <summary>Submission and verification</summary>
+        <ol>
+          <li>Start with random weights. All GPU jobs, including exploratory runs, count toward the selected budget.</li>
+          <li>Submit the model, embedder, manifest and paper. Include a fitting receipt if the model uses a learned projection.</li>
+          <li>The evaluator checks the files, output shape and norm, batch independence, determinism, embedding spread, compute limits and model provenance. Each image produces one 512-dimensional unit vector.</li>
+          <li>The organizer scores the frozen model on held-out data and checks its training history against the GPU job ledger.</li>
+        </ol>
+        <a class="text-link" href="https://github.com/yunglechao/FaceViTBench/blob/main/contracts/VERIFICATION_CONTRACT.md">Read all seven checks ↗</a>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>FaceViTBench</span>
+    <a href="https://github.com/yunglechao/FaceViTBench/blob/main/SPEC.md">Specification ↗</a>
+    <a href="https://github.com/yunglechao/FaceViTBench/blob/main/ledger/summary.md">Research ledger ↗</a>
+  </footer>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <div id="detailBody"></div>
+  </dialog>
+  <script src="data/benchmark.js"></script>
+  <script src="app.js?v=2"></script>
+  <script src="benchmark.js"></script>
+</body>
+</html>

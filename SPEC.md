@@ -260,12 +260,12 @@ Tie-breakers in order: (1) higher `INS2 TAR@FAR = 1e-7`, (2) lower `Profiled Inf
 
 ## 6. Reference Milestone Ladder (Human + Agent Calibration Anchors)
 
-Unlike benchmarks launched into a vacuum, FaceViTBench ships pre-calibrated with **109 audited historical experiments** ([ledger/ledger.json](ledger/ledger.json)) plus the latest Zero-KD frontier receipts, providing clear skill tiers on both tracks:
+These historical examples provide context for the [original experiments](ledger/ledger.json). Track labels describe the recipe constraints only. The fixed-budget leaderboard requires a separately audited run.
 
 | Tier / Reference ID | Eligible Track | Recipe Summary | Inf. GMACs (`dep512`) | `INS2@1e-8` | **`INS2@1e-7`** | `INS2@1e-6` | `INS2@1e-5` | **`IJB-B@1e-5`** | `FVB-Score` |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | **T0 · `E000`** *(Naive Baseline)* | `Strict` & `Open` | Plain ViT-B (108px, 10% PFC, AdamW 1e-3, BN2-512) | ~11.0 | 62.00% | **73.72%** | 83.53% | 90.94% | **84.21%** | **74.52** |
-| **T1 · `W03_HEAD1024_SVD512`** | `Strict` & `Open` | 108px ViT-B + Wide Head 1024 -> Train-Fitted SVD512 | ~11.0 | 75.16% | **84.94%** | 91.84% | 96.18% | ~88.90%* | **84.17** |
+| **T1 · `W03_HEAD1024_SVD512`** | `Strict` & `Open` | 108px ViT-B + Wide Head 1024 -> Train-Fitted SVD512 | ~11.0 | 75.16% | **84.94%** | 91.84% | 96.18% | — | — |
 | **T2 · `E035`** *(C1 Base Anchor)* | `Strict` & `Open` | 168px d32w384, LayerScale, GeGLU, 4 Registers, NormMatch, Muon | 12.15 | 89.02% | **94.38%** | 97.51% | 99.08% | **92.80%** | **92.83** |
 | **T3 · `E078`** *(Speedrun Compose)* | `Strict` & `Open` | E035 + Full 100% PFC + eps-Softmax + QK-Norm@8e-3 + PFC-LRx4 | 12.15 | 91.50% | **95.70%** | 98.07% | 99.27% | **93.24%** | **94.12** |
 | **T4 · `S0_A1`** *(168px Wide-SVD)* | `Strict` & `Open` | 168px Wide-Head 1024 -> Train-SVD512 + Tail-SWA | 12.33 | 91.54% | **95.92%** | 98.24% | 99.35% | **93.42%** | **94.29** |
@@ -273,7 +273,7 @@ Unlike benchmarks launched into a vacuum, FaceViTBench ships pre-calibrated with
 | **T6 · `E3`** *(Gen-2 4-Teacher KD)* | `Open` *(Multi-Stage KD)* | 2-Gen Born-Again 4-Teacher Relational+Feature KD + Head-4096->SVD512 | 12.85 | 94.05% | **97.11%** | 98.80% | 99.56% | **93.42%** | **95.39** |
 | **T7 · `Z18`** *(Zero-KD Frontier)* | `Strict` & `Open` | `p12 d33 c320` Hybrid-Pos + Head-6144->SVD512 + Cross-GPU Impostor KoLeo | 12.85 | **94.05%** | **97.35%** | **98.95%** | **99.64%** | **93.71%** | **95.60** |
 
-*\*Note: `W03` IJB-B estimate interpolated from paired `W02` receipt (`88.50%` BN1 + `+0.40pp` SVD512 delta) for tier illustration; exact canonical receipts govern official rows.*
+The W03 SVD export has no matching IJB-B measurement. Its public and composite scores are unavailable.
 
 ---
 
@@ -294,16 +294,10 @@ Before the budget or wall-clock expires, the agent must populate `/workspace/sub
 
 ---
 
-## 8. `facevitbench.org` Web Portal & Leaderboard Specification
+## 8. Research and leaderboard pages
 
-Modeled on `pretrainbench.org`, the public web portal renders directly from validated JSON artifacts ([contracts/leaderboard_entry.schema.json](contracts/leaderboard_entry.schema.json) + [ledger/ledger.json](ledger/ledger.json)):
+[Experiment progress](https://yunglechao.github.io/FaceViTBench/) presents selected milestones, measured TAR and FNMR at fixed operating points, comparisons of recent experiments and a searchable archive. A dashed line spans a missing observation. Historical references and exploratory results do not count as fixed-budget agent submissions.
 
-1. **Main Leaderboard Table** (Track switcher: `Strict Track` | `Open Track` | `Historical Reference Ladder`):
-   - Columns: `Rank`, `Agent · Harness` (e.g., `Gemini · Antigravity CLI`, `GPT · Codex`, `Claude · Claude Code`), `FVB-Score`, `INS2@1e-7` (`FNMR@1e-7`), `INS2@1e-8`, `Public (IJB-B/C @1e-5)`, `Inf. GFLOPs`, `Params (M)`, `GPU-Hours Used`, `Experiments Run`, `Date`, and quick-open pills for `[Paper]` · `[Trace]` · `[D0 Radar]`.
-2. **Interactive Frontier & Pareto Plots**:
-   - *Time/Budget Trajectory Plot*: Best validation/vault score vs. cumulative GPU-Hours consumed across the 24h run (visualizing exploration vs. exploitation strategy).
-   - *Deployment Efficiency Scatter (`Open Track`)*: `INS2@1e-7` / `IJB-B@1e-5` vs. `Profiled Inference GFLOPs`.
-3. **Run Inspector Drawer**:
-   - **Agent Paper Reader**: Clean KaTeX + GFM rendered view of the agent's `paper.md`.
-   - **Trajectory Timeline**: Collapsible replay of tool calls, `fvb gpu run` submissions, OOM/NaN recoveries, and hypothesis pivots (sanitized of any private infrastructure details).
-   - **`D0` Hyperspherical Geometry Card**: Visual comparison of the agent's `erank`, impostor excess kurtosis, and genuine tail z-score against reference milestones `E000`, `E078`, `E3`, and `Z18`.
+[Fixed-budget benchmark](https://yunglechao.github.io/FaceViTBench/benchmark.html) shows Strict and Open as separate competitions, using the budgets in section 3 and scoring in section 5. A row represents one autonomous run. The table reports agent, harness, FVB-Score, INS2 rates, public score and billed GPU-hours. The run details include the verification receipt digest, inference cost, model size and available links. Each track displays an empty state until it has an eligible result.
+
+For publication the [builder](web/build_portal_data.py) pairs an autonomous [leaderboard entry](contracts/leaderboard_entry.schema.json) with the harness audit and its matching vault verification receipt. Only the sanitized display fields enter the benchmark data file.

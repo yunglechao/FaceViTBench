@@ -1,16 +1,11 @@
 # FaceViTBench
 
-**Live Portal**: [https://yunglechao.github.io/FaceViTBench/](https://yunglechao.github.io/FaceViTBench/)
+FaceViTBench studies 512-dimensional face embeddings and evaluates autonomous training agents under fixed compute budgets. Its two pages answer different questions.
 
-**FaceViTBench** (`facevitbench.org`) is an end-to-end autonomous AI research and engineering benchmark that evaluates whether AI coding agents can independently design, train, diagnose, and deliver state-of-the-art **512-d face embedding models from scratch** under a strict GPU compute and wall-clock budget.
+- [Experiment progress](https://yunglechao.github.io/FaceViTBench/) compares historical models, including paired ablations, recent verification results and unsuccessful approaches. Select a point for its measured rates. The download covers the latest evaluation series.
+- [Fixed-budget benchmark](https://yunglechao.github.io/FaceViTBench/benchmark.html) ranks audited agent runs separately for [Strict](https://yunglechao.github.io/FaceViTBench/benchmark.html?track=strict) and [Open](https://yunglechao.github.io/FaceViTBench/benchmark.html?track=open). Each leaderboard stays empty until eligible submissions are available.
 
-Inspired by [PreTrainBench](https://pretrainbench.org), FaceViTBench brings the autonomous from-scratch research paradigm to **large-scale hyperspherical metric learning and ultra-low-false-accept visual verification**:
-
-1. **10x error-rate dynamic range under fixed data & inference FLOPs**: On fixed `WebFace12M` (`12.72M` images, `618k` identities) and strict `ViT-B` inference compute (`<= 12.850 GMACs`), false non-match rate (`FNMR`) at `FAR = 1e-7` drops from **`26.28%`** (`E000` naive ViT-B, `73.72%` TAR) to **`2.65%`** (`Z18` Zero-KD frontier, `97.35%` TAR).
-2. **Zero pretraining corpus contamination**: Final ultra-low-FAR scoring runs inside an air-gapped vault on a held-out `172,445`-image, `7.43B`-negative-pair benchmark (`INS2`) alongside reproducible public academic benchmarks (`IJB-B` / `IJB-C`).
-3. **Full Closed-Loop Infrastructure**: Ships with the protocol specification, verbatim `Strict` / `Open` agent prompts, executable 7-gate anti-leakage verifier, offline `INS2 + IJB-B/C + D0` scoring engine, `fvb` GPU budget gateway & agent launcher harness, and interactive `pretrainbench.org`-style web leaderboard portal.
-
----
+The benchmark follows the autonomous research format of [PreTrainBench](https://pretrainbench.org). The full evaluation requires organizer access to INS2 and the IJB evaluation sets. The code tests use synthetic fixtures.
 
 ## Repository Layout
 
@@ -45,15 +40,15 @@ FaceViTBench/
 │   └── audit.py                               # Zone-D gateway lineage, budget & anti-contamination auditor
 ├── web/
 │   ├── build_portal_data.py                   # Deterministic sanitized portal dataset builder
-│   ├── index.html                             # Interactive FaceViTBench web leaderboard & inspector portal
-│   ├── styles.css                             # Light Academic / Dark Lab theme stylesheet
-│   ├── app.js                                 # Sortable leaderboard, SVG frontier/Pareto/D0 radar & run drawer
-│   └── data/portal_data.{json,js}             # Generated sanitized portal artifacts
+│   ├── index.html, experiments.js              # Research charts, comparisons and archive
+│   ├── benchmark.html, benchmark.js            # Fixed-budget tracks and verified rankings
+│   ├── app.js, styles.css                      # Shared navigation styles, theme and dialogs
+│   └── data/{experiments,benchmark}.js         # Separate public data files
 └── ledger/
     ├── summary.md                             # Human-readable summary of 109 historical reference experiments
     ├── ledger.json                            # Sanitized machine-readable milestone ladder & 6 scientific laws
     ├── schema.json                            # JSON Schema for the historical reference ledger
-    ├── build_ledger.py                        # Deterministic receipt-anchored ledger builder
+    ├── published_metrics.csv                  # Approved evaluation summaries only
     └── validate_ledger.py                     # Zero-leakage sanitization, bounds & monotonicity validator
 ```
 
@@ -83,7 +78,7 @@ python3 FaceViTBench/scoring/evaluate_submission.py \
 ### 4. Launch an Isolated Autonomous Agent Benchmark Run
 ```bash
 python3 FaceViTBench/harness/launcher.py \
-  --run-root ./runs/strict_agent_01 --run-id strict_agent_01 --track strict \
+  --run-root ./FaceViTBench/runs/strict_agent_01 --run-id strict_agent_01 --track strict \
   --agent-model "Frontier-Model" --agent-harness "Codex" --adapter codex \
   --backend docker --data-readonly /data/readonly \
   --ins2-dir /vault/ins2 --ijbb-dir /vault/ijbb
@@ -93,5 +88,12 @@ python3 FaceViTBench/harness/launcher.py \
 ```bash
 python3 FaceViTBench/web/build_portal_data.py
 python3 -m http.server 8765 --directory FaceViTBench/web
-# Open http://localhost:8765
+# Open http://localhost:8765/ and http://localhost:8765/benchmark.html
 ```
+
+
+### Updating the two pages
+
+The experiment builder reads the original ledger and the metric-only CSV. The CSV includes two earlier references and eleven newer results. All metric columns use percentages. A missing result stays absent. Never include private experiment directories in the public files.
+
+To include an agent run, place the harness output under `FaceViTBench/runs/<run-id>/`. The builder reads `audit_receipt.json` and the two files `vault_eval/verification_receipt.json` and `vault_eval/leaderboard_entry.json`. It checks the entry type, track, receipts, measured GPU use and score before projecting public fields. Rebuild from the complete set of approved runs and review both generated data files before deploying.

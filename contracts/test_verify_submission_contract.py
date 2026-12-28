@@ -399,6 +399,8 @@ def test_entire_facevitbench_tree_passes_public_sanitization() -> None:
     checked = 0
     violations: list[str] = []
     for path in sorted(FACEVITBENCH_ROOT.rglob("*")):
+        if path.relative_to(FACEVITBENCH_ROOT).parts[0] in {".git", ".pytest_cache"}:
+            continue  # Local metadata is not part of the public source tree.
         if not path.is_file() or "__pycache__" in path.parts or path.resolve() in exempt_files:
             continue
         text = path.read_text(encoding="utf-8")
